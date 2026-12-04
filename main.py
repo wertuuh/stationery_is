@@ -1,16 +1,21 @@
-# This is a sample Python script.
-
-# Press Ctrl+F5 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press F9 to toggle the breakpoint.
+"""Точка входа. Пока (шаг 4) создаёт БД и заполняет её тестовыми данными."""
+from app.config import DB_PATH
+from app.db.database import Database
+from app.db.seed import seed_demo
+from app.debug.logger import DebugLogger
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+def main():
+    log = DebugLogger.get()
+    db = Database(DB_PATH)
+    db.init_schema()
+    filled = seed_demo(db)
+    log.info(f"Запуск приложения, тестовые данные добавлены: {filled}")
+    count = db.query_one("SELECT COUNT(*) AS c FROM products")["c"]
+    print(f"База: {DB_PATH}")
+    print(f"Товаров в каталоге: {count}")
+    db.close()
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+
+if __name__ == "__main__":
+    main()
