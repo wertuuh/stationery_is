@@ -7,10 +7,12 @@ from app.modules.catalog.service import CatalogService
 from app.modules.invoices.service import InvoiceService
 from app.modules.logistics.service import LogisticsService
 from app.modules.orders.service import OrderService
+from app.modules.reports.service import ReportService
 from app.ui.catalog_tab import CatalogTab
 from app.ui.invoices_tab import InvoicesTab
 from app.ui.logistics_tab import LogisticsTab
 from app.ui.orders_tab import OrdersTab
+from app.ui.reports_tab import ReportsTab
 
 
 class MainWindow:
@@ -31,10 +33,13 @@ class MainWindow:
         self.invoices_tab = InvoicesTab(self.notebook, invoices, catalog)
         self.orders_tab = OrdersTab(self.notebook, orders, catalog)
         self.logistics_tab = LogisticsTab(self.notebook, LogisticsService(db))
+        self.reports_tab = ReportsTab(self.notebook,
+                                      ReportService(db, catalog))
         self.notebook.add(self.catalog_tab, text="Каталог")
         self.notebook.add(self.invoices_tab, text="Накладные")
         self.notebook.add(self.orders_tab, text="Заявки")
         self.notebook.add(self.logistics_tab, text="Оптимизация")
+        self.notebook.add(self.reports_tab, text="Отчёты")
 
     def _on_tab_changed(self, _event=None):
         """При переходе на вкладку обновляем её данные (остатки могли
