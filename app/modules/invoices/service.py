@@ -1,12 +1,11 @@
 """Бизнес-логика накладных: черновик, позиции, атомарное проведение."""
-from datetime import date as _date
 
 from app.config import (INVOICE_DRAFT, INVOICE_IN, INVOICE_OUT,
                         INVOICE_POSTED)
 from app.debug.tools import Timer, trace
 from app.exceptions import InvalidStatusTransitionError, ValidationError
 from app.modules.invoices.repository import InvoiceRepository
-from app.validation import check_number, check_positive_int
+from app.validation import check_date, check_number, check_positive_int
 
 _PREFIX = {INVOICE_IN: "ПН", INVOICE_OUT: "РН"}
 
@@ -30,16 +29,6 @@ class InvoiceService:
         else:
             raise ValidationError("Неизвестный тип накладной")
 
-    @staticmethod
-    def _check_date(value):
-        if value is None:
-            return _date.today().isoformat()
-        try:
-            return _date.fromisoformat(value).isoformat()
-        except (TypeError, ValueError):
-            raise ValidationError(
-                "Дата должна быть в формате ГГГГ-ММ-ДД") from None
-
     def _next_number(self, inv_type):
         seq = self.repo.count_by_type(inv_type) + 1
         number = f"{_PREFIX[inv_type]}-{seq:04d}"
@@ -53,7 +42,7 @@ class InvoiceService:
                        date=None, order_id=None):
         """Создаёт накладную-черновик и возвращает её id."""
         self._check_header(inv_type, supplier_id, department_id)
-        date = self._check_date(date)
+        date = check_date(date)
         with self.db.transaction():
             number = self._next_number(inv_type)
             return self.repo.create_invoice(
