@@ -12,7 +12,7 @@ class MainWindow:
         self.root = root
         self.db = db
         root.title("ИС учёта канцелярских товаров")
-        root.geometry("1100x680")
+        root.geometry("1200x720")
         root.minsize(900, 560)
         root.report_callback_exception = self._on_error
         self.notebook = ttk.Notebook(root)
