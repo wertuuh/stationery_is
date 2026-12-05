@@ -30,13 +30,18 @@ def _check_number(value):
                                     "отрицательными")
 
 
-def validate(supply, demand, costs):
-    """Проверить корректность исходных данных."""
+def _check_shape(supply, demand, costs):
+    """Проверить, что данные не пусты и размеры согласованы."""
     if not supply or not demand:
         raise TransportProblemError("Нужен хотя бы один поставщик и один потребитель")
     if len(costs) != len(supply) or any(len(row) != len(demand) for row in costs):
         raise TransportProblemError("Размер матрицы стоимостей не совпадает с запасами "
                                     "и потребностями")
+
+
+def validate(supply, demand, costs):
+    """Проверить корректность исходных данных."""
+    _check_shape(supply, demand, costs)
     for value in [*supply, *demand, *(c for row in costs for c in row)]:
         _check_number(value)
     if sum(supply) <= 0 or sum(demand) <= 0:
