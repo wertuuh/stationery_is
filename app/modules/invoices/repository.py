@@ -64,6 +64,11 @@ class InvoiceRepository:
         row = self.db.query_one(_INV + " WHERE i.id = ?", (invoice_id,))
         return Invoice(**dict(row)) if row else None
 
+    def get_by_order(self, order_id):
+        row = self.db.query_one(
+            _INV + " WHERE i.order_id = ? ORDER BY i.id LIMIT 1", (order_id,))
+        return Invoice(**dict(row)) if row else None
+
     def list_invoices(self, inv_type=None, status=None):
         where, params = [], []
         if inv_type:

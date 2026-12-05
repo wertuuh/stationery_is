@@ -69,6 +69,10 @@ class InvoiceService:
             raise ValidationError(f"Накладная №{invoice_id} не найдена")
         return invoice
 
+    def get_invoice_by_order(self, order_id):
+        """Накладная, созданная по заявке, или None."""
+        return self.repo.get_by_order(order_id)
+
     def list_invoices(self, inv_type=None, status=None):
         return self.repo.list_invoices(inv_type, status)
 

@@ -1,5 +1,6 @@
 """Общие функции проверки и разбора вводимых данных (Ф-24)."""
 import math
+from datetime import date as _date
 
 from app.exceptions import ValidationError
 
@@ -56,3 +57,14 @@ def check_positive_int(value, field):
     if value == 0:
         raise ValidationError(f"Поле «{field}» должно быть больше нуля")
     return value
+
+
+def check_date(value):
+    """Дата в формате ГГГГ-ММ-ДД; None означает сегодняшнюю дату."""
+    if value is None:
+        return _date.today().isoformat()
+    try:
+        return _date.fromisoformat(value).isoformat()
+    except (TypeError, ValueError):
+        raise ValidationError(
+            "Дата должна быть в формате ГГГГ-ММ-ДД") from None

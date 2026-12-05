@@ -5,8 +5,10 @@ from tkinter import messagebox, ttk
 from app.debug.logger import DebugLogger
 from app.modules.catalog.service import CatalogService
 from app.modules.invoices.service import InvoiceService
+from app.modules.orders.service import OrderService
 from app.ui.catalog_tab import CatalogTab
 from app.ui.invoices_tab import InvoicesTab
+from app.ui.orders_tab import OrdersTab
 
 
 class MainWindow:
@@ -14,7 +16,7 @@ class MainWindow:
         self.root = root
         self.db = db
         root.title("ИС учёта канцелярских товаров")
-        root.geometry("1200x780")
+        root.geometry("1100x780")
         root.minsize(900, 600)
         root.report_callback_exception = self._on_error
         self.notebook = ttk.Notebook(root)
@@ -22,10 +24,13 @@ class MainWindow:
         self.notebook.bind("<<NotebookTabChanged>>", self._on_tab_changed)
         catalog = CatalogService(db)
         invoices = InvoiceService(db, catalog)
+        orders = OrderService(db, catalog, invoices)
         self.catalog_tab = CatalogTab(self.notebook, catalog)
         self.invoices_tab = InvoicesTab(self.notebook, invoices, catalog)
+        self.orders_tab = OrdersTab(self.notebook, orders, catalog)
         self.notebook.add(self.catalog_tab, text="Каталог")
         self.notebook.add(self.invoices_tab, text="Накладные")
+        self.notebook.add(self.orders_tab, text="Заявки")
 
     def _on_tab_changed(self, _event=None):
         """При переходе на вкладку обновляем её данные (остатки могли
