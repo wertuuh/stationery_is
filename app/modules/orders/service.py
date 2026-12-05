@@ -1,7 +1,7 @@
 """Бизнес-логика заявок: лимит, статусы, связь с накладными."""
 from app.config import (INVOICE_OUT, LIMIT_COUNTED_STATUSES, ORDER_APPROVED,
                         ORDER_FULFILLED, ORDER_NEW, ORDER_REJECTED)
-from app.debug.tools import trace
+from app.debug.tools import Timer, trace
 from app.exceptions import (InvalidStatusTransitionError, LimitExceededError,
                             ValidationError)
 from app.modules.orders.repository import OrderRepository
@@ -142,6 +142,7 @@ class OrderService:
         invoice = self.invoices.get_invoice_by_order(order_id)
         if invoice is None:
             raise ValidationError("Для заявки не найдена накладная")
-        with self.db.transaction():
-            self.invoices.post_invoice(invoice.id)
-            self.repo.set_status(order_id, ORDER_FULFILLED)
+        with Timer(f"Исполнение заявки №{order_id}"):
+            with self.db.transaction():
+                self.invoices.post_invoice(invoice.id)
+                self.repo.set_status(order_id, ORDER_FULFILLED)
