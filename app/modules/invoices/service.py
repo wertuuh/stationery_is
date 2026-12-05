@@ -3,7 +3,7 @@ from datetime import date as _date
 
 from app.config import (INVOICE_DRAFT, INVOICE_IN, INVOICE_OUT,
                         INVOICE_POSTED)
-from app.debug.tools import trace
+from app.debug.tools import Timer, trace
 from app.exceptions import InvalidStatusTransitionError, ValidationError
 from app.modules.invoices.repository import InvoiceRepository
 from app.validation import check_number, check_positive_int
@@ -152,7 +152,9 @@ class InvoiceService:
         if not items:
             raise ValidationError("Нельзя провести пустую накладную")
         sign = 1 if invoice.type == INVOICE_IN else -1
-        with self.db.transaction():
-            for item in items:
-                self.catalog.change_stock(item.product_id, sign * item.qty)
-            self.repo.set_status(invoice_id, INVOICE_POSTED)
+        with Timer(f"Проведение накладной {invoice.number}"):
+            with self.db.transaction():
+                for item in items:
+                    self.catalog.change_stock(item.product_id,
+                                              sign * item.qty)
+                self.repo.set_status(invoice_id, INVOICE_POSTED)

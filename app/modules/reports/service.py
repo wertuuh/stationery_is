@@ -1,7 +1,7 @@
 """Бизнес-логика отчётов (Ф-13...Ф-15). Модуль только читает данные."""
 from app.config import (ORDER_APPROVED, ORDER_FULFILLED, ORDER_NEW,
                         ORDER_REJECTED)
-from app.debug.tools import trace
+from app.debug.tools import Timer, trace
 from app.exceptions import ValidationError
 from app.modules.reports.models import Report
 from app.modules.reports.repository import ReportRepository
@@ -33,10 +33,11 @@ class ReportService:
     @trace
     def stock_report(self):
         rows = []
-        for p in self.catalog.search(""):
-            rows.append((p.article, p.name, p.category_name, p.unit,
-                         p.stock_qty, p.min_stock,
-                         LOW if p.is_low else NORMAL))
+        with Timer("Отчёт: остатки на складе"):
+            for p in self.catalog.search(""):
+                rows.append((p.article, p.name, p.category_name, p.unit,
+                             p.stock_qty, p.min_stock,
+                             LOW if p.is_low else NORMAL))
         low = sum(1 for row in rows if row[-1] == LOW)
         return Report(
             "Остатки на складе",
@@ -55,12 +56,13 @@ class ReportService:
         """
         date_from, date_to = self._period(date_from, date_to)
         rows = []
-        for (_pid, article, name, unit, stock, income, outcome,
-             after_net) in self.repo.movement_rows(date_from, date_to):
-            closing = stock - after_net
-            opening = closing - income + outcome
-            rows.append((article, name, unit, opening, income, outcome,
-                         closing))
+        with Timer("Отчёт: движение товаров"):
+            for (_pid, article, name, unit, stock, income, outcome,
+                 after_net) in self.repo.movement_rows(date_from, date_to):
+                closing = stock - after_net
+                opening = closing - income + outcome
+                rows.append((article, name, unit, opening, income, outcome,
+                             closing))
         return Report(
             f"Движение товаров за период {date_from} - {date_to}",
             ["Артикул", "Наименование", "Ед.", "Остаток на начало",
@@ -107,10 +109,11 @@ class ReportService:
     def orders_report(self, date_from, date_to, department_id=None):
         date_from, date_to = self._period(date_from, date_to)
         self._check_department(department_id)
-        stats = self._collect_stats(
-            self.repo.order_rows(date_from, date_to, department_id))
-        rows = [self._department_row(entry) for entry in stats.values()]
-        rows.append(self._totals_row(rows))
+        with Timer("Отчёт: заявки подразделений"):
+            stats = self._collect_stats(
+                self.repo.order_rows(date_from, date_to, department_id))
+            rows = [self._department_row(entry) for entry in stats.values()]
+            rows.append(self._totals_row(rows))
         return Report(
             f"Заявки подразделений за период {date_from} - {date_to}",
             ["Подразделение", "Новые", "Утверждены", "Отклонены",
