@@ -5,9 +5,11 @@ from tkinter import messagebox, ttk
 from app.debug.logger import DebugLogger
 from app.modules.catalog.service import CatalogService
 from app.modules.invoices.service import InvoiceService
+from app.modules.logistics.service import LogisticsService
 from app.modules.orders.service import OrderService
 from app.ui.catalog_tab import CatalogTab
 from app.ui.invoices_tab import InvoicesTab
+from app.ui.logistics_tab import LogisticsTab
 from app.ui.orders_tab import OrdersTab
 
 
@@ -28,9 +30,11 @@ class MainWindow:
         self.catalog_tab = CatalogTab(self.notebook, catalog)
         self.invoices_tab = InvoicesTab(self.notebook, invoices, catalog)
         self.orders_tab = OrdersTab(self.notebook, orders, catalog)
+        self.logistics_tab = LogisticsTab(self.notebook, LogisticsService(db))
         self.notebook.add(self.catalog_tab, text="Каталог")
         self.notebook.add(self.invoices_tab, text="Накладные")
         self.notebook.add(self.orders_tab, text="Заявки")
+        self.notebook.add(self.logistics_tab, text="Оптимизация")
 
     def _on_tab_changed(self, _event=None):
         """При переходе на вкладку обновляем её данные (остатки могли
