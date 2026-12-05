@@ -7,6 +7,7 @@ from app.exceptions import InsufficientStockError, LimitExceededError
 from app.modules.catalog.service import CatalogService
 from app.modules.invoices.service import InvoiceService
 from app.modules.orders.service import OrderService
+from app.modules.reports.service import ReportService
 
 
 @pytest.fixture
@@ -23,6 +24,7 @@ def env(db):
                    "VALUES ('Канцопт', 100)")
     return SimpleNamespace(db=db, catalog=catalog, invoices=invoices,
                            orders=OrderService(db, catalog, invoices),
+                           reports=ReportService(db, catalog),
                            p1=p1, p2=p2, dept=1, supplier=1)
 
 
@@ -78,3 +80,19 @@ def test_low_stock_flag_after_write_off(env):
     env.orders.fulfill(oid)
     assert stock(env, env.p2) == 2
     assert env.p2 in [p.id for p in env.catalog.low_stock_products()]
+
+
+def test_order_to_report(env):
+    """Заявка -> накладная -> остаток -> отчёты (остатки и движение)."""
+    oid = env.orders.create_order(env.dept, [(env.p1, 4), (env.p2, 3)])
+    env.orders.approve(oid)
+    env.orders.fulfill(oid)
+    stock_rows = {r[0]: r for r in env.reports.stock_report().rows}
+    assert stock_rows["P-1"][4] == 46 and stock_rows["P-2"][4] == 2
+    assert stock_rows["P-2"][-1] == "требует пополнения"
+    today = env.orders.get_order(oid).date
+    moves = {r[0]: r for r in env.reports.movement_report(today, today).rows}
+    assert (moves["P-1"][3], moves["P-1"][5], moves["P-1"][6]) == (50, 4, 46)
+    assert (moves["P-2"][3], moves["P-2"][5], moves["P-2"][6]) == (5, 3, 2)
+    orders = {r[0]: r for r in env.reports.orders_report(today, today).rows}
+    assert orders["Бухгалтерия"][4] == 1       # одна исполненная заявка
