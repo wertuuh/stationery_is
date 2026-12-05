@@ -48,3 +48,11 @@ def parse_int(text, field):
         raise ValidationError(
             f"Поле «{field}» должно быть целым числом") from None
     return check_int(value, field)
+
+
+def check_positive_int(value, field):
+    """Целое число строго больше нуля (количество в позиции)."""
+    value = check_int(value, field)
+    if value == 0:
+        raise ValidationError(f"Поле «{field}» должно быть больше нуля")
+    return value

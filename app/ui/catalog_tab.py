@@ -91,6 +91,11 @@ class CatalogTab(ttk.Frame):
                 side="left", padx=4)
 
     # ----- данные -----
+    def on_show(self):
+        """Вызывается при открытии вкладки."""
+        self.reload_categories()
+        self.refresh()
+
     def reload_categories(self):
         cats = self.service.list_categories()
         self.categories = {c.name: c.id for c in cats}
