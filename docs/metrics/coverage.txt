@@ -1,0 +1,67 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\User\PycharmProjects\PythonProject\PythonProject\PythonProject22
+plugins: cov-7.1.0
+collected 107 items
+
+tests\test_catalog.py ...............                                    [ 14%]
+tests\test_db.py ........                                                [ 21%]
+tests\test_debug.py ......                                               [ 27%]
+tests\test_integration.py .....                                          [ 31%]
+tests\test_invoices.py .............                                     [ 43%]
+tests\test_logistics.py ................                                 [ 58%]
+tests\test_logistics_service.py ..........                               [ 68%]
+tests\test_orders.py ..............                                      [ 81%]
+tests\test_reports.py .........                                          [ 89%]
+tests\test_timers.py ...                                                 [ 92%]
+tests\test_ui.py ........                                                [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.3-final-0 _______________
+
+Name                                  Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------
+app\__init__.py                           0      0   100%
+app\config.py                            16      0   100%
+app\db\__init__.py                        0      0   100%
+app\db\database.py                       35      0   100%
+app\db\seed.py                           24      0   100%
+app\debug\__init__.py                     0      0   100%
+app\debug\logger.py                      24      0   100%
+app\debug\tools.py                       45      0   100%
+app\exceptions.py                         8      0   100%
+app\modules\__init__.py                   0      0   100%
+app\modules\catalog\__init__.py           0      0   100%
+app\modules\catalog\models.py             8      0   100%
+app\modules\catalog\repository.py        40      0   100%
+app\modules\catalog\service.py           72      0   100%
+app\modules\invoices\__init__.py          0      0   100%
+app\modules\invoices\models.py            8      1    88%   32
+app\modules\invoices\repository.py       59      4    93%   27-29, 32-34
+app\modules\invoices\service.py         110      5    95%   47-48, 83, 86, 99
+app\modules\logistics\__init__.py         0      0   100%
+app\modules\logistics\repository.py       9      0   100%
+app\modules\logistics\service.py         59      0   100%
+app\modules\logistics\transport.py      137      4    97%   115, 141, 154, 190
+app\modules\orders\__init__.py            0      0   100%
+app\modules\orders\models.py             10      1    90%   35
+app\modules\orders\repository.py         44      0   100%
+app\modules\orders\service.py            97      2    98%   36, 144
+app\modules\reports\__init__.py           0      0   100%
+app\modules\reports\export.py            19      0   100%
+app\modules\reports\models.py             4      0   100%
+app\modules\reports\repository.py        14      0   100%
+app\modules\reports\service.py           74      0   100%
+app\ui\__init__.py                        0      0   100%
+app\ui\catalog_tab.py                   127     28    78%   120, 133-143, 157-165, 169-176, 186-191
+app\ui\common.py                         17      3    82%   23-25
+app\ui\dialogs.py                        24     21    12%   11-34
+app\ui\invoices_tab.py                  190     75    61%   124, 130, 139-144, 149-150, 153-154, 159-162, 166-176, 179-195, 199, 203, 206-212, 216-219, 223-228, 232-234, 238-247, 252-257
+app\ui\logistics_tab.py                  92     10    89%   53, 114, 127-129, 133-137
+app\ui\main_window.py                    50      5    90%   55-58, 64-66
+app\ui\orders_tab.py                    189     56    70%   148, 153, 161-162, 169-170, 178-179, 183-184, 189-192, 196-209, 213-217, 220-221, 225-233, 237-240, 246-249, 253-260
+app\ui\reports_tab.py                    95     13    86%   88-95, 119-127
+app\validation.py                        45      3    93%   18, 20, 29
+-------------------------------------------------------------------
+TOTAL                                  1745    231    87%
+============================ 107 passed in 17.51s =============================
